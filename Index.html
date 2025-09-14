@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple E-commerce Store</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; padding: 0;
+            background-color: #f5f5f5;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        nav {
+            text-align: right;
+            padding: 10px;
+            background-color: #444;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .container {
+            padding: 20px;
+        }
+        .products {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .product {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 15px;
+            width: 200px;
+            border-radius: 5px;
+        }
+        .product img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        button {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background-color: #28a745;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #cart {
+            display: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        td, th {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        .back-btn {
+            margin-top: 20px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Simple E-commerce Store</h1>
+    </header>
+
+    <nav>
+        <a href="#" onclick="showProducts()">Home</a>
+        <a href="#" onclick="showCart()">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+
+    <div class="container" id="product-list">
+        <h2>Products</h2>
+        <div class="products" id="products-container">
+            <!-- Products will be inserted here -->
+        </div>
+    </div>
+
+    <div class="container" id="product-detail" style="display: none;">
+        <button onclick="showProducts()" class="back-btn">← Back to Products</button>
+        <h2 id="detail-title"></h2>
+        <img id="detail-image" src="" style="width: 300px; max-width: 100%;" />
+        <p id="detail-description"></p>
+        <p><strong>Price: $<span id="detail-price"></span></strong></p>
+        <button onclick="addToCart(currentProduct.id)">Add to Cart</button>
+    </div>
+
+    <div class="container" id="cart">
+        <h2>Your Cart</h2>
+        <table id="cart-table">
+            <thead>
+                <tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p><strong>Total: $<span id="cart-total">0.00</span></strong></p>
+        <button onclick="checkout()">Checkout</button>
+        <button onclick="clearCart()">Clear Cart</button>
+    </div>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: "Red T-shirt",
+                description: "Comfortable cotton T-shirt in red.",
+                price: 19.99,
+                image: "https://via.placeholder.com/200x150/FF0000/FFFFFF?text=Red+T-shirt"
+            },
+            {
+                id: 2,
+                name: "Blue Jeans",
+                description: "Stylish blue jeans for everyday wear.",
+                price: 49.99,
+                image: "https://via.placeholder.com/200x150/0000FF/FFFFFF?text=Blue+Jeans"
+            },
+            {
+                id: 3,
+                name: "Sneakers",
+                description: "Running shoes with great grip.",
+                price: 59.99,
+                image: "https://via.placeholder.com/200x150/888888/FFFFFF?text=Sneakers"
+            }
+        ];
+
+        let cart = {};
+        let currentProduct = null;
+
+        function showProducts() {
+            document.getElementById('product-list').style.display = 'block';
+            document.getElementById('product-detail').style.display = 'none';
+            document.getElementById('cart').style.display = 'none';
+        }
+
+        function showProductDetail(id) {
+            currentProduct = products.find(p => p.id === id);
+            document.getElementById('product-list').style.display = 'none';
+            document.getElementById('cart').style.display = 'none';
+            document.getElementById('product-detail').style.display = 'block';
+            document.getElementById('detail-title').textContent = currentProduct.name;
+            document.getElementById('detail-description').textContent = currentProduct.description;
+            document.getElementById('detail-price').textContent = currentProduct.price.toFixed(2);
+            document.getElementById('detail-image').src = currentProduct.image;
+        }
+
+        function showCart() {
+            document.getElementById('product-list').style.display = 'none';
+            document.getElementById('product-detail').style.display = 'none';
+            document.getElementById('cart').style.display = 'block';
+            renderCart();
+        }
+
+        function addToCart(id) {
+            if (!cart[id]) {
+                cart[id] = 1;
+            } else {
+                cart[id]++;
+            }
+            updateCartCount();
+            alert("Product added to cart!");
+        }
+
+        function updateCartCount() {
+            const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function renderCart() {
+            const tbody = document.querySelector('#cart-table tbody');
+            tbody.innerHTML = '';
+            let total = 0;
+            for (let id in cart) {
+                const product = products.find(p => p.id == id);
+                const qty = cart[id];
+                const subtotal = product.price * qty;
+                total += subtotal;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>$${product.price.toFixed(2)}</td>
+                    <td>${qty}</td>
+                    <td>$${subtotal.toFixed(2)}</td>
+                `;
+                tbody.appendChild(row);
+            }
+            document.getElementById('cart-total').textContent = total.toFixed(2);
+        }
+
+        function checkout() {
+            if (Object.keys(cart).length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            alert("Thank you for your order!");
+            cart = {};
+            updateCartCount();
+            showProducts();
+        }
+
+        function clearCart() {
+            cart = {};
+            updateCartCount();
+            showCart();
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            products.forEach(product => {
+                const div = document.createElement('div');
+                div.className = 'product';
+                div.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" />
+                    <h3>${product.name}</h3>
+                    <p>$${product.price.toFixed(2)}</p>
+                    <button onclick="showProductDetail(${product.id})">View</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Initialize
+        renderProducts();
+        updateCartCount();
+    </script>
+
+</body>
+</html>
